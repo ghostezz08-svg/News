@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Фильмдер тізімі</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #0d0d0d;
+      color: #fff;
+    }
+
+    header {
+      background: #1c1c1c;
+      padding: 15px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header input {
+      width: 90%;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+    /* Фильмдер тізімі */
+    .container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .movie-card {
+      display: flex;
+      background: #1c1c1c;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .movie-card:hover {
+      transform: scale(1.02);
+    }
+
+    .movie-card img {
+      width: 150px;
+      height: 220px;
+      object-fit: cover;
+    }
+
+    .movie-info {
+      padding: 10px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .movie-info h3 {
+      margin: 0 0 5px;
+      font-size: 20px;
+    }
+
+    .movie-info p {
+      margin: 2px 0;
+      color: #ccc;
+    }
+
+    /* Фильм беті */
+    .movie-page {
+      display: none;
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .back-btn {
+      background: #e50914;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      margin-bottom: 15px;
+    }
+
+    .movie-details {
+      text-align: center;
+    }
+
+    .movie-details img {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .play-btn {
+      display: inline-block;
+      background: #28a745;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 5px;
+      text-decoration: none;
+      margin-top: 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .play-btn:hover {
+      background: #218838;
+    }
+
+    /* Видео плеер */
+    #video-player {
+      display: none;
+      margin-top: 20px;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 10px;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <input type="text" id="search" placeholder="Фильм іздеу...">
+</header>
+
+<!-- Басты бет -->
+<div id="main-page" class="container"></div>
+
+<!-- Фильм беті -->
+<div id="movie-page" class="movie-page">
+  <button class="back-btn" id="back-btn">← Артқа</button>
+  <div class="movie-details">
+    <img id="movie-poster" src="" alt="Фильм постері">
+    <h1 id="movie-title"></h1>
+    <p><strong>Шыққан жылы:</strong> <span id="movie-year"></span></p>
+    <p><strong>Ұзақтығы:</strong> <span id="movie-duration"></span></p>
+    <p><strong>Актерлер:</strong> <span id="movie-actors"></span></p>
+    <p><strong>Басты актер:</strong> <span id="movie-main-actor"></span></p>
+    <button id="play-btn" class="play-btn">▶ Ойнату</button>
+
+    <div id="video-player">
+      <video id="video" controls>
+        <source id="video-source" src="" type="video/mp4">
+        Сіздің браузеріңіз видеоны қолдамайды.
+      </video>
+    </div>
+  </div>
+</div>
+
+<script>
+  const movies = [
+    { title: "Бастау (Inception)", year: "2010", duration: "2 сағ 28 мин", actors: "Леонардо ДиКаприо, Джозеф Гордон-Левитт, Эллен Пейдж", mainActor: "Леонардо ДиКаприо", poster: "https://upload.wikimedia.org/wikipedia/en/7/7e/Inception_ver3.jpg", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+    { title: "Жұлдызды аралық (Interstellar)", year: "2014", duration: "2 сағ 49 мин", actors: "Мэттью МакКонахи, Энн Хэтэуэй, Джессика Честейн", mainActor: "Мэттью МакКонахи", poster: "https://upload.wikimedia.org/wikipedia/en/b/bc/Interstellar_film_poster.jpg", video: "https://www.w3schools.com/html/movie.mp4" },
+    { title: "Қара Рыцарь (The Dark Knight)", year: "2008", duration: "2 сағ 32 мин", actors: "Кристиан Бэйл, Хит Леджер, Аарон Экхарт", mainActor: "Кристиан Бэйл", poster: "https://upload.wikimedia.org/wikipedia/en/8/8a/Dark_Knight.jpg", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+    { title: "Өрмекші адам: Үйге жол жоқ (Spider-Man: No Way Home)", year: "2021", duration: "2 сағ 28 мин", actors: "Том Холланд, Зендея, Бенедикт Камбербэтч", mainActor: "Том Холланд", poster: "https://upload.wikimedia.org/wikipedia/en/0/00/Spider-Man_No_Way_Home_poster.jpg", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+    { title: "Темір адам (Iron Man)", year: "2008", duration: "2 сағ 6 мин", actors: "Роберт Дауни мл., Гвинет Пэлтроу, Джефф Бриджес", mainActor: "Роберт Дауни мл.", poster: "https://upload.wikimedia.org/wikipedia/en/0/00/Iron_Man_poster.jpg", video: "https://www.w3schools.com/html/movie.mp4" },
+    { title: "Кек алушылар (The Avengers)", year: "2012", duration: "2 сағ 23 мин", actors: "Роберт Дауни мл., Крис Эванс, Марк Руффало", mainActor: "Роберт Дауни мл.", poster: "https://upload.wikimedia.org/wikipedia/en/f/f9/TheAvengers2012Poster.jpg", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+    { title: "Капитан Америка: Азамат соғысы (Captain America: Civil War)", year: "2016", duration: "2 сағ 27 мин", actors: "Крис Эванс, Роберт Дауни мл., Скарлетт Йоханссон", mainActor: "Крис Эванс", poster: "https://upload.wikimedia.org/wikipedia/en/5/53/Captain_America_Civil_War_poster.jpg", video: "https://www.w3schools.com/html/movie.mp4" },
+    { title: "Қара Пантера (Black Panther)", year: "2018", duration: "2 сағ 14 мин", actors: "Чедвик Боузман, Майкл Б. Джордан, Лупита Нионго", mainActor: "Чедвик Боузман", poster: "https://upload.wikimedia.org/wikipedia/en/0/0c/Black_Panther_film_poster.jpg", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+    { title: "Доктор Стрэндж (Doctor Strange)", year: "2016", duration: "1 сағ 55 мин", actors: "Бенедикт Камбербэтч, Чиветел Эджиофор, Рэйчел МакАдамс", mainActor: "Бенедикт Камбербэтч", poster: "https://upload.wikimedia.org/wikipedia/en/c/c7/Doctor_Strange_poster.jpg", video: "https://www.w3schools.com/html/movie.mp4" },
+    { title: "Галактика сақшылары (Guardians of the Galaxy)", year: "2014", duration: "2 сағ 1 мин", actors: "Крис Пратт, Зои Салдана, Дэйв Батиста", mainActor: "Крис Пратт", poster: "https://upload.wikimedia.org/wikipedia/en/8/8f/GOTG-poster.jpg", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+    { title: "Капитан Марвел (Captain Marvel)", year: "2019", duration: "2 сағ 3 мин", actors: "Бри Ларсон, Сэмюэл Л. Джексон, Джуд Лоу", mainActor: "Бри Ларсон", poster: "https://upload.wikimedia.org/wikipedia/en/8/85/Captain_Marvel_poster.jpg", video: "https://www.w3schools.com/html/movie.mp4" },
+    { title: "Мұзды өлке 2 (Frozen II)", year: "2019", duration: "1 сағ 43 мин", actors: "Кристен Белл, Идина Мензель, Джош Гад", mainActor: "Кристен Белл", poster: "https://upload.wikimedia.org/wikipedia/en/2/26/Frozen_II_poster.jpg", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+    { title: "Жаңбырлы орман (Jungle Cruise)", year: "2021", duration: "2 сағ 7 мин", actors: "Дуэйн Джонсон, Эмили Блант, Джек Уайтхолл", mainActor: "Дуэйн Джонсон", poster: "https://upload.wikimedia.org/wikipedia/en/4/4e/Jungle_Cruise_poster.jpg", video: "https://www.w3schools.com/html/movie.mp4" },
+    { title: "Арыстан патша (The Lion King)", year: "2019", duration: "1 сағ 58 мин", actors: "Дональд Гловер, Бейонсе, Чиветел Эджиофор", mainActor: "Дональд Гловер", poster: "https://upload.wikimedia.org/wikipedia/en/5/5e/The_Lion_King_poster.jpg", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+    { title: "Круэлла (Cruella)", year: "2021", duration: "2 сағ 14 мин", actors: "Эмма Стоун, Эмма Томпсон, Джоэл Фрай", mainActor: "Эмма Стоун", poster: "https://upload.wikimedia.org/wikipedia/en/7/7a/Cruella_film_poster.jpg", video: "https://www.w3schools.com/html/movie.mp4" },
+    { title: "Малефисента (Maleficent)", year: "2014", duration: "1 сағ 37 мин", actors: "Анджелина Джоли, Элль Фаннинг, Шарлто Копли", mainActor: "Анджелина Джоли", poster: "https://upload.wikimedia.org/wikipedia/en/5/55/Maleficent_poster.jpg", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+    { title: "Жалғыз үйде (Home Alone)", year: "1990", duration: "1 сағ 43 мин", actors: "Маколей Калкин, Джо Пеши, Дэниел Стерн", mainActor: "Маколей Калкин", poster: "https://upload.wikimedia.org/wikipedia/en/7/76/Home_alone_poster.jpg", video: "https://www.w3schools.com/html/movie.mp4" },
+    { title: "Таңғажайып әйел (Wonder Woman)", year: "2017", duration: "2 сағ 21 мин", actors: "Галь Гадот, Крис Пайн, Робин Райт", mainActor: "Галь Гадот", poster: "https://upload.wikimedia.org/wikipedia/en/e/ed/Wonder_Woman_%282017_film%29_poster.jpg", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+    { title: "Жеке детектив Пикачу (Detective Pikachu)", year: "2019", duration: "1 сағ 44 мин", actors: "Райан Рейнольдс, Джастис Смит, Кэтрин Ньютон", mainActor: "Райан Рейнольдс", poster: "https://upload.wikimedia.org/wikipedia/en/f/fc/Pokémon_Detective_Pikachu_poster.jpg", video: "https://www.w3schools.com/html/movie.mp4" },
+    { title: "Матрица: Қайта жүктелу (The Matrix Reloaded)", year: "2003", duration: "2 сағ 18 мин", actors: "Киану Ривз, Лоуренс Фишберн, Кэрри-Энн Мосс", mainActor: "Киану Ривз", poster: "https://upload.wikimedia.org/wikipedia/en/b/ba/Poster_-_The_Matrix_Reloaded.jpg", video: "https://www.w3schools.com/html/mov_bbb.mp4" }
+  ];
+
+  const mainPage = document.getElementById('main-page');
+  const moviePage = document.getElementById('movie-page');
+  const searchInput = document.getElementById('search');
+  const backBtn = document.getElementById('back-btn');
+
+  const moviePoster = document.getElementById('movie-poster');
+  const movieTitle = document.getElementById('movie-title');
+  const movieYear = document.getElementById('movie-year');
+  const movieDuration = document.getElementById('movie-duration');
+  const movieActors = document.getElementById('movie-actors');
+  const movieMainActor = document.getElementById('movie-main-actor');
+  const playBtn = document.getElementById('play-btn');
+  const videoPlayer = document.getElementById('video-player');
+  const video = document.getElementById('video');
+  const videoSource = document.getElementById('video-source');
+
+  let currentVideo = "";
+
+  function displayMovies(filter = "") {
+    mainPage.innerHTML = "";
+    movies
+      .filter(movie => movie.title.toLowerCase().includes(filter.toLowerCase()))
+      .forEach(movie => {
+        const card = document.createElement('div');
+        card.classList.add('movie-card');
+        card.innerHTML = `
+          <img src="${movie.poster}" alt="${movie.title}">
+          <div class="movie-info">
+            <h3>${movie.title}</h3>
+            <p>${movie.year}</p>
+            <p>${movie.duration}</p>
+          </div>
+        `;
+        card.addEventListener('click', () => showMovie(movie));
+        mainPage.appendChild(card);
+      });
+  }
+
+  function showMovie(movie) {
+    mainPage.style.display = "none";
+    moviePage.style.display = "block";
+    videoPlayer.style.display = "none";
+    moviePoster.src = movie.poster;
+    movieTitle.textContent = movie.title;
+    movieYear.textContent = movie.year;
+    movieDuration.textContent = movie.duration;
+    movieActors.textContent = movie.actors;
+    movieMainActor.textContent = movie.mainActor;
+    currentVideo = movie.video;
+  }
+
+  playBtn.addEventListener('click', () => {
+    videoSource.src = currentVideo;
+    video.load();
+    videoPlayer.style.display = "block";
+    video.play();
+  });
+
+  backBtn.addEventListener('click', () => {
+    moviePage.style.display = "none";
+    mainPage.style.display = "flex";
+    video.pause();
+  });
+
+  searchInput.addEventListener('input', (e) => {
+    displayMovies(e.target.value);
+  });
+
+  displayMovies();
+</script>
+
+</body>
+</html>
